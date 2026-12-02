@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { animate, stagger } from 'animejs';
 import {
   BarChart,
   Bar,
@@ -14,7 +15,25 @@ import {
   Cell,
 } from 'recharts';
 import type { AdminSummary, SubmissionRecord } from '@/lib/db';
-import { Download, LogOut, X, ShieldCheck, Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { KeyMetricCard } from '@/components/watermelon/bionis-dashboard/components/bionis/shared';
+import '@/components/watermelon/bionis-dashboard/dashboard.css';
+import { Download, LogOut, ShieldCheck, Filter, ChevronDown } from 'lucide-react';
 
 const BAND_COLORS = {
   low: '#10B981',
@@ -24,6 +43,7 @@ const BAND_COLORS = {
 
 export default function AdminDashboardPage() {
   const router = useRouter();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [submissions, setSubmissions] = useState<SubmissionRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,6 +81,18 @@ export default function AdminDashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bandFilter, sourceFilter, typeFilter]);
 
+  useEffect(() => {
+    if (loading || !rootRef.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    animate(rootRef.current.querySelectorAll('.dash-reveal'), {
+      opacity: [0, 1],
+      translateY: [10, 0],
+      duration: 420,
+      delay: stagger(55),
+      ease: 'outQuad',
+    });
+  }, [loading]);
+
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
@@ -92,10 +124,11 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+    <div ref={rootRef} className="bionis-dashboard mx-auto max-w-6xl px-4 py-8 sm:px-6 space-y-6">
+      {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#F3F5F9]">Trainer Triage Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#F3F5F9]">Trainer Triage Dashboard</h1>
           <p className="text-xs text-slate-400">
             Dashboard shows aggregates and redacted content only.{' '}
             {summary && (
@@ -106,58 +139,84 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a
-            href="/api/admin/export.csv"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E2536] bg-[#11151E] px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-sky-500/50"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </a>
-          <button
-            type="button"
+          <Button variant="outline" size="sm" asChild className="border-[#1E2536] bg-[#11151E] text-slate-200 hover:bg-[#1A202E]">
+            <a href="/api/admin/export.csv">
+              <Download className="mr-1.5 h-3.5 w-3.5" />
+              Export CSV
+            </a>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E2536] bg-[#11151E] px-3.5 py-2 text-xs font-medium text-slate-300 hover:border-red-500/40 hover:text-red-300"
+            className="border-[#1E2536] bg-[#11151E] text-slate-300 hover:border-red-500/40 hover:text-red-300"
           >
-            <LogOut className="h-3.5 w-3.5" />
+            <LogOut className="mr-1.5 h-3.5 w-3.5" />
             Sign out
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* KPI Tiles */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-4">
-          <div className="text-xs text-slate-400">Total Submissions</div>
-          <div className="mt-1 font-mono text-3xl font-bold text-[#F3F5F9]">
-            {summary?.totalSubmissions ?? '—'}
-          </div>
+      {/* Bionis KeyMetricCard KPI Tiles */}
+      {loading && !summary ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-36 rounded-2xl bg-[#11151E]" />
+          ))}
         </div>
-        <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-4">
-          <div className="text-xs text-slate-400">Band Split (High / Med / Low)</div>
-          <div className="mt-2 flex items-center gap-2 font-mono text-sm font-semibold">
-            <span className="text-red-400">{bandPct('high')}%</span>
-            <span className="text-slate-600">/</span>
-            <span className="text-amber-400">{bandPct('medium')}%</span>
-            <span className="text-slate-600">/</span>
-            <span className="text-emerald-400">{bandPct('low')}%</span>
-          </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <KeyMetricCard
+            className="dash-reveal border-[#1E2536] bg-[#11151E] text-[#F3F5F9]"
+            metric={{
+              id: 'total-subs',
+              label: 'Total Submissions',
+              icon: 'heartbeat',
+              value: String(summary?.totalSubmissions ?? 0),
+              unit: 'total',
+              trend: { direction: 'up', emphasis: `${bandPct('high')}% high`, label: 'triaged safely' },
+            }}
+          />
+          <KeyMetricCard
+            className="dash-reveal border-[#1E2536] bg-[#11151E] text-[#F3F5F9]"
+            metric={{
+              id: 'high-risk',
+              label: 'High Risk Rate',
+              icon: 'heart',
+              value: `${bandPct('high')}%`,
+              unit: `(${bandPct('medium')}% med)`,
+              trend: { direction: 'up', emphasis: `${bandPct('low')}% low`, label: 'band split' },
+            }}
+          />
+          <KeyMetricCard
+            className="dash-reveal border-[#1E2536] bg-[#11151E] text-[#F3F5F9]"
+            metric={{
+              id: 'text-url',
+              label: 'Text vs URL',
+              icon: 'walk',
+              value: `${summary?.textVsUrl.text ?? 0} / ${summary?.textVsUrl.url ?? 0}`,
+              unit: 'items',
+              trend: { direction: 'up', emphasis: '0 fetches', label: 'static only' },
+            }}
+          />
+          <KeyMetricCard
+            className="dash-reveal border-[#1E2536] bg-[#11151E] text-[#F3F5F9]"
+            metric={{
+              id: 'accuracy',
+              label: 'Learner Accuracy',
+              icon: 'battery',
+              value: `${accuracyPct}%`,
+              unit: 'accuracy',
+              trend: { direction: 'up', emphasis: 'Pre-guess', label: 'match rate' },
+            }}
+          />
         </div>
-        <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-4">
-          <div className="text-xs text-slate-400">Text vs URL</div>
-          <div className="mt-2 font-mono text-xl font-bold text-sky-300">
-            {summary ? `${summary.textVsUrl.text} text / ${summary.textVsUrl.url} url` : '—'}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-4">
-          <div className="text-xs text-slate-400">Learner Guess Accuracy</div>
-          <div className="mt-1 font-mono text-3xl font-bold text-emerald-400">{accuracyPct}%</div>
-        </div>
-      </div>
+      )}
 
       {/* Charts */}
       {summary && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
+          <div className="dash-reveal rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-200">Submissions Over Time</h2>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -173,7 +232,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
+          <div className="dash-reveal rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-200">Top Triggered Indicators</h2>
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -187,7 +246,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
+          <div className="dash-reveal rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-200">Risk Band Distribution</h2>
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -211,7 +270,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
+          <div className="dash-reveal rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-3">
             <h2 className="text-sm font-semibold text-slate-200">Learner Outcomes (Match / Miss / Unsure)</h2>
             <div className="h-52 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -227,45 +286,62 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Submissions Table + Filters */}
-      <section className="rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-4">
+      {/* Submissions Table + Watermelon DropdownMenu Filters */}
+      <section className="dash-reveal rounded-2xl border border-[#1E2536] bg-[#11151E] p-5 space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="flex items-center gap-2 text-base font-semibold text-[#F3F5F9]">
             <Filter className="h-4 w-4 text-sky-400" />
             Recent Redacted Submissions
           </h2>
           <div className="flex flex-wrap gap-2 text-xs">
-            <select
-              aria-label="Filter by risk band"
-              value={bandFilter}
-              onChange={(e) => setBandFilter(e.target.value)}
-              className="rounded-lg border border-[#1E2536] bg-[#0D1017] px-2.5 py-1.5 text-slate-200"
-            >
-              <option value="">All bands</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-            <select
-              aria-label="Filter by source"
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="rounded-lg border border-[#1E2536] bg-[#0D1017] px-2.5 py-1.5 text-slate-200"
-            >
-              <option value="">All sources</option>
-              <option value="web">Web</option>
-              <option value="extension">Extension</option>
-            </select>
-            <select
-              aria-label="Filter by input type"
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="rounded-lg border border-[#1E2536] bg-[#0D1017] px-2.5 py-1.5 text-slate-200"
-            >
-              <option value="">All types</option>
-              <option value="text">Text</option>
-              <option value="url">URL</option>
-            </select>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="border-[#1E2536] bg-[#0D1017] text-slate-200">
+                  Band: {bandFilter || 'All'}
+                  <ChevronDown className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="border-[#1E2536] bg-[#11151E] text-slate-200">
+                <DropdownMenuRadioGroup value={bandFilter} onValueChange={setBandFilter}>
+                  <DropdownMenuRadioItem value="">All bands</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="medium">Medium</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="low">Low</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="border-[#1E2536] bg-[#0D1017] text-slate-200">
+                  Source: {sourceFilter || 'All'}
+                  <ChevronDown className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="border-[#1E2536] bg-[#11151E] text-slate-200">
+                <DropdownMenuRadioGroup value={sourceFilter} onValueChange={setSourceFilter}>
+                  <DropdownMenuRadioItem value="">All sources</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="web">Web</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="extension">Extension</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="border-[#1E2536] bg-[#0D1017] text-slate-200">
+                  Type: {typeFilter || 'All'}
+                  <ChevronDown className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="border-[#1E2536] bg-[#11151E] text-slate-200">
+                <DropdownMenuRadioGroup value={typeFilter} onValueChange={setTypeFilter}>
+                  <DropdownMenuRadioItem value="">All types</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="text">Text</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="url">URL</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
@@ -329,64 +405,62 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      {/* Detail Drawer */}
-      {selected && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-          <div className="h-full w-full max-w-lg overflow-y-auto border-l border-[#1E2536] bg-[#11151E] p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-                <ShieldCheck className="h-4 w-4 text-sky-400" />
-                Submission Detail
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-[#0D1017] hover:text-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Bionis / shadcn Sheet Detail Drawer */}
+      <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
+        <SheetContent className="border-[#1E2536] bg-[#11151E] text-[#F3F5F9] overflow-y-auto sm:max-w-lg">
+          <SheetHeader>
+            <SheetTitle className="flex items-center gap-2 text-[#F3F5F9]">
+              <ShieldCheck className="h-4 w-4 text-sky-400" />
+              Submission Detail
+            </SheetTitle>
+            <SheetDescription className="text-xs text-slate-400">
+              Redacted and defanged excerpt with triggered static indicators.
+            </SheetDescription>
+          </SheetHeader>
 
-            <div className="rounded-xl border border-[#1E2536] bg-[#0D1017] p-3.5 font-mono text-xs text-slate-200 break-words">
-              {selected.excerpt}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3">
-                <div className="text-slate-400">Risk Band / Score</div>
-                <div className="mt-1 font-mono font-semibold uppercase text-slate-100">
-                  {selected.risk_band} ({selected.score}/100)
-                </div>
+          {selected && (
+            <div className="mt-5 space-y-5 px-4 pb-6">
+              <div className="rounded-xl border border-[#1E2536] bg-[#0D1017] p-3.5 font-mono text-xs text-slate-200 break-words">
+                {selected.excerpt}
               </div>
-              <div className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3">
-                <div className="text-slate-400">Learner Guess / Outcome</div>
-                <div className="mt-1 font-mono font-semibold text-slate-100">
-                  {selected.learner_guess ?? 'none'} / {selected.outcome ?? '—'}
-                </div>
-              </div>
-            </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Triggered Indicators ({selected.indicators?.length ?? 0})
-              </h3>
-              {(selected.indicators ?? []).length === 0 ? (
-                <p className="text-xs text-slate-500">No indicators triggered.</p>
-              ) : (
-                selected.indicators.map((ind, idx) => (
-                  <div key={idx} className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3 text-xs space-y-1">
-                    <div className="flex justify-between font-semibold text-slate-200">
-                      <span>{ind.title ?? ind.id}</span>
-                      <span className="font-mono text-sky-300">+{ind.points}</span>
-                    </div>
-                    {ind.explanation && <p className="text-slate-400">{ind.explanation}</p>}
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3">
+                  <div className="text-slate-400">Risk Band / Score</div>
+                  <div className="mt-1 font-mono font-semibold uppercase text-slate-100">
+                    {selected.risk_band} ({selected.score}/100)
                   </div>
-                ))
-              )}
+                </div>
+                <div className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3">
+                  <div className="text-slate-400">Learner Guess / Outcome</div>
+                  <div className="mt-1 font-mono font-semibold text-slate-100">
+                    {selected.learner_guess ?? 'none'} / {selected.outcome ?? '—'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Triggered Indicators ({selected.indicators?.length ?? 0})
+                </h3>
+                {(selected.indicators ?? []).length === 0 ? (
+                  <p className="text-xs text-slate-500">No indicators triggered.</p>
+                ) : (
+                  selected.indicators.map((ind, idx) => (
+                    <div key={idx} className="rounded-lg border border-[#1E2536] bg-[#0D1017] p-3 text-xs space-y-1">
+                      <div className="flex justify-between font-semibold text-slate-200">
+                        <span>{ind.title ?? ind.id}</span>
+                        <span className="font-mono text-sky-300">+{ind.points}</span>
+                      </div>
+                      {ind.explanation && <p className="text-slate-400">{ind.explanation}</p>}
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
