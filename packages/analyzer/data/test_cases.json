@@ -1,0 +1,212 @@
+[
+  {
+    "id": "tc-01",
+    "label": "phishing",
+    "type": "text",
+    "input": "URGENT: IT Help Desk notice — your university portal account will be suspended within 24 hours. Verify your password and OTP immediately at http://secure-login.univ-portal.example.test/verify?user=student",
+    "notes": "Demo Sample 1: urgency + authority + credentials + non-HTTPS + lookalike/brand subdomain"
+  },
+  {
+    "id": "tc-02",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Library notice: Your borrowed textbook is due this Friday. You can view your borrowing schedule anytime at https://library.example.com/schedule",
+    "notes": "Demo Sample 2: normal library reminder on plain example.com"
+  },
+  {
+    "id": "tc-03",
+    "label": "phishing",
+    "type": "url",
+    "input": "http://192.168.1.50/login/verify-account",
+    "notes": "IP host + non-HTTPS + auth keywords in path"
+  },
+  {
+    "id": "tc-04",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://xn--pypal-4ve.example.test/signin",
+    "notes": "Punycode lookalike + auth path"
+  },
+  {
+    "id": "tc-05",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://user:pass@portal.example.test/login",
+    "notes": "@ symbol in URL + auth path"
+  },
+  {
+    "id": "tc-06",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://login.microsoft.com.verify-session.example.test/auth",
+    "notes": "Many subdomains + brand in subdomain + auth path"
+  },
+  {
+    "id": "tc-07",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://paypa1-secure-billing.example.test/update",
+    "notes": "Levenshtein lookalike + excessive hyphens + auth path"
+  },
+  {
+    "id": "tc-08",
+    "label": "phishing",
+    "type": "url",
+    "input": "http://mail-quota.example.xyz/login",
+    "notes": "Non-HTTPS + risky TLD (.xyz) + auth path"
+  },
+  {
+    "id": "tc-09",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://bit.ly/3xDemoPhishLink",
+    "notes": "URL shortener"
+  },
+  {
+    "id": "tc-10",
+    "label": "phishing",
+    "type": "url",
+    "input": "http://example.test:8443/secure/confirm",
+    "notes": "Non-HTTPS + non-standard port + auth path"
+  },
+  {
+    "id": "tc-11",
+    "label": "phishing",
+    "type": "url",
+    "input": "javascript:alert(document.cookie)",
+    "notes": "Dangerous javascript: URI scheme"
+  },
+  {
+    "id": "tc-12",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://example.com/redirect?next=http://evil.example.test/steal",
+    "notes": "Open redirect query parameter"
+  },
+  {
+    "id": "tc-13",
+    "label": "phishing",
+    "type": "url",
+    "input": "https://portal.example.test/%76%65%72%69%66%79/login?token=abc12345678901234567890123456789012345678901234567890",
+    "notes": "Percent-encoded obfuscation + long URL + auth path"
+  },
+  {
+    "id": "tc-14",
+    "label": "phishing",
+    "type": "text",
+    "input": "HR Dept: Please open the attached salary_update.pdf.exe and enable macros immediately.",
+    "notes": "Authority + risky double extension + enable macros + urgency"
+  },
+  {
+    "id": "tc-15",
+    "label": "phishing",
+    "type": "text",
+    "input": "Principal Office: Keep this confidential. Buy 3 gift cards for our guest speaker and send the codes right away.",
+    "notes": "Authority + secrecy + gift card + urgency"
+  },
+  {
+    "id": "tc-16",
+    "label": "phishing",
+    "type": "text",
+    "input": "Congratulations! You have been selected for a $5000 grant. Claim your reward at http://claim-grant.example.top/verify",
+    "notes": "Reward bait + non-HTTPS + risky TLD + auth path"
+  },
+  {
+    "id": "tc-17",
+    "label": "phishing",
+    "type": "text",
+    "input": "Bank Alert: Unauthorized transfer detected. Confirm your bank account and routing number within 2 hours or lose access.",
+    "notes": "Authority + threat + payment + urgency"
+  },
+  {
+    "id": "tc-18",
+    "label": "phishing",
+    "type": "text",
+    "input": "Dear Customer, your payment failed. Update your credit card at https://netf1ix-billing.example.test/billing",
+    "notes": "Generic greeting + payment + lookalike brand + auth path"
+  },
+  {
+    "id": "tc-19",
+    "label": "phishing",
+    "type": "text",
+    "input": "Urgent wire transfer needed today. Do not discuss this with finance.",
+    "notes": "Urgency + payment + secrecy"
+  },
+  {
+    "id": "tc-20",
+    "label": "phishing",
+    "type": "text",
+    "input": "IT Security: Download the security_patch.zip and run setup.scr to avoid account termination.",
+    "notes": "Authority + risky extensions + attachment prompt + threat"
+  },
+  {
+    "id": "tc-21",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Timetable update: CS101 lab moved to Thursday 10 AM in Room 302. Details at https://cs.example.com/timetable",
+    "notes": "Standard academic notice"
+  },
+  {
+    "id": "tc-22",
+    "label": "legitimate",
+    "type": "url",
+    "input": "https://docs.example.com/handbook/student-guide",
+    "notes": "Clean HTTPS URL on example.com"
+  },
+  {
+    "id": "tc-23",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Reminder: Departmental seminar starts at 3 PM. Slides are posted at https://example.com/slides",
+    "notes": "Normal seminar reminder"
+  },
+  {
+    "id": "tc-24",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Please review the Q3 budget notes before Friday. No action needed if you already signed off.",
+    "notes": "Tricky legitimate: mentions budget/review without urgency or credential request"
+  },
+  {
+    "id": "tc-25",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Welcome to Fall 2026 orientation! View the campus map at https://orientation.example.com/map",
+    "notes": "Normal orientation welcome"
+  },
+  {
+    "id": "tc-26",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Your tuition receipt is ready on the official portal: https://bursar.example.com/receipts",
+    "notes": "Tricky legitimate: mentions tuition/portal without panic or credential ask"
+  },
+  {
+    "id": "tc-27",
+    "label": "legitimate",
+    "type": "url",
+    "input": "https://courses.example.com/syllabus/cs202",
+    "notes": "Clean course syllabus link"
+  },
+  {
+    "id": "tc-28",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Hi team, please submit your peer review feedback by Friday 5 PM via https://example.com/reviews",
+    "notes": "Tricky legitimate: has a deadline (Friday 5 PM) but no artificial panic or sensitive ask"
+  },
+  {
+    "id": "tc-29",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Monthly newsletter: Read October research highlights at https://research.example.com/oct",
+    "notes": "Standard newsletter"
+  },
+  {
+    "id": "tc-30",
+    "label": "legitimate",
+    "type": "text",
+    "input": "Campus shuttle schedule for winter break is now live at https://transit.example.com/winter",
+    "notes": "Normal campus transit update"
+  }
+]

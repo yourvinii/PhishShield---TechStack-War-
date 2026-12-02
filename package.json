@@ -1,0 +1,21 @@
+{
+  "name": "phishshield",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/analyzer",
+    "web",
+    "extension"
+  ],
+  "scripts": {
+    "test:analyzer": "npm --workspace=packages/analyzer test",
+    "report:dataset": "npm --workspace=packages/analyzer run report",
+    "dev:web": "npm --workspace=web run dev",
+    "build:web": "npm --workspace=web run build",
+    "test:web": "npm --workspace=web test",
+    "build:ext": "npm --workspace=extension run build",
+    "zip:ext": "npm --workspace=extension run zip",
+    "test:ext": "npm --workspace=extension test",
+    "test": "npm run test:analyzer && npm run test:web && npm run test:ext"
+  }
+}

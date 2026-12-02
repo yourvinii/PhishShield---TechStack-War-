@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.env*.local
+.next/
+out/
+dist/
+coverage/
+*.log
+.DS_Store
+web/public/phishshield-extension.zip
+extension/phishshield-extension.zip
