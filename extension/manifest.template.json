@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "PhishShield — Explainable Phishing Triage",
+  "version": "1.0.0",
+  "description": "Static, offline-capable phishing awareness & triage. Never visits URLs or collects credentials.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsNA2fy6EgTyopvNsx3FBG7DOKkOSfVtoKocaiQCxI/G3LhRStIsElLFMVX+eWFcpxqec/D+zOX9LGXEK2iM9NIGh7EYpftSRSrRZjBxKw2hF6cEkDig1coYD8g/FBHsppx24zVRa+k6D0sP1lFidId80DDq3JJxWoZ4UWTIi7KmFbKxsQv2eT8FfBuZrSR6qIjhdSdEL/LsX5Ry4wig0YHdJTn8KHZRcNN9N8E2JVM05EvRT6ZJtuMNQYf06JD2Xzoydl7OZdBsPpNPcX+kupEMuF2bM2r0iD6Wrk2/hvLPMQQl10TbGoLw8ZLeGmB7mTzNV4kH8f9JJ1ZRXof4A8QIDAQAB",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": ["__APP_ORIGIN__/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' __APP_ORIGIN__;"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishShield Static Triage"
+  }
+}
