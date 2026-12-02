@@ -146,12 +146,6 @@ export default function AnalyzerPage() {
 
   return (
     <div className="studio-grid-bg relative overflow-hidden">
-      {/* Subtle Animos-style ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl"
-      />
-
       <div ref={containerRef} className="relative mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 space-y-8">
         {/* Persistent Safety Banner */}
         <div className="hero-reveal flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 backdrop-blur-xs">
@@ -171,7 +165,7 @@ export default function AnalyzerPage() {
             </div>
             <h1 className="hero-reveal text-3xl font-bold tracking-tight text-[#F3F5F9] sm:text-5xl sm:leading-[1.1]">
               Inspect suspicious messages{' '}
-              <span className="bg-gradient-to-r from-sky-400 to-indigo-400 bg-clip-text text-transparent">
+              <span className="text-sky-400 underline decoration-sky-500/40 decoration-2 underline-offset-8">
                 without clicking.
               </span>
             </h1>

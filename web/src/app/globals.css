@@ -34,15 +34,15 @@ code, pre, .font-mono {
 
 .studio-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .studio-card {
-  background: linear-gradient(180deg, rgba(17, 21, 30, 0.96) 0%, rgba(11, 14, 21, 0.98) 100%);
+  background-color: #11151e;
   border: 1px solid #1e2536;
-  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
 }
 
 .dark {
